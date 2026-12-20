@@ -34,6 +34,13 @@ let places=read('spots',defaults),place=read('place',places[0]),s=read('prefs',{
 let saved=read('saved',[]),lists=read('lists',{}),view=0,d,m,live=true,wx=null,loading=false,weatherRequest=0;
 function now(){let t=localNow();d=t.slice(0,10);m=minute(t.slice(11));live=true}
 now();
+function openCanon(){
+ if(location.hash!=='#g7x2')return;
+ s={...s,cam:3,zoom:0,video:0,scene:0,rate:0,light:-1,tripod:0};
+ write('prefs',s);history.replaceState(null,'','#cekim')
+}
+openCanon();
+window.addEventListener('hashchange',openCanon);
 const nav=['cekim','plan','hareket','liste'],names=['Çekim','Planlayıcı','Hareketler','Listem'];
 $('#gear').innerHTML=ic('gear',21);
 function weather(day=d,mins=m){
@@ -85,11 +92,12 @@ const label=t=>'<h3>'+t+'</h3>';
 function options(){
  const {cam,video:v,scene:i,app}=s,phone=cam===2,drone=cam===1;
  return `<section class="card options"><div class="spread"><h2>${ic('tune')}Çekim ayarları</h2>${group('video',[ic('camera',17)+'Fotoğraf',ic('video',17)+'Video'],'switch')}</div>
- ${label('Ekipman')}${group('cam',cams.map((a,j)=>ic(['camera','drone','phone'][j],23)+a),'devices')}
+ ${label('Ekipman')}${group('cam',cams.map((a,j)=>ic(['camera','drone','phone','camera'][j],23)+a),'devices')}
  ${label('Sahne')}${group('scene',subjects.map((a,j)=>`<span class="thumb t${j}"></span><span>${a}</span>${i===j?ic('check',16):''}`),'scenes')}
  ${v&&phone?label('Uygulama')+group('app',['Kamera','Blackmagic']):''}
  ${v&&drone?label('Renk profili')+group('profile',['D-Cinelike','Normal']):''}
- ${v?label('Kayıt hızı')+group('rate',cam===0?['MR1 · 25p','MR2 · 50p','MR3 · 100p']:phone&&!app?['4K 25p','HD 120p','HD 240p']:['4K 25p','4K 50p']):''}
+ ${cam===3?label('Zoom · 35 mm eşdeğeri')+group('zoom',['Önerilen','24 mm','35 mm','100 mm'],'zoom'):''}
+ ${v?label('Kayıt hızı')+group('rate',cam===3?['Full HD 25p','Full HD 50p']:cam===0?['MR1 · 25p','MR2 · 50p','MR3 · 100p']:phone&&!app?['4K 25p','HD 120p','HD 240p']:['4K 25p','4K 50p']):''}
  <div class="dual"><div>${label('Işık koşulu')}${btn('light',ic(light()===5?'moon':light()===1?'cloud':'sun',19)+lights[light()]+(s.light<0?'<small>Oto</small>':'')+ic('down',17),'field')}</div>
  ${!v&&cam!==1&&i>=2?'<div>'+label('Destek')+group('tripod',['Elde','Tripod'])+'</div>':''}</div>
  </section>`
@@ -103,6 +111,7 @@ function result(){
  <div class="tools">${btn('help',ic('info',17)+'Ayar rehberi')}${btn('sim',ic('tune',17)+'Pozlama simülatörü')}${s.cam===1?btn('flight',ic('list',18)+'Kalkış') :''}</div></section>`
 }
 function render(){
+ s.zoom??=0;
  view=Math.max(0,nav.indexOf(location.hash.slice(1)));
  $('nav').innerHTML=names.map((n,i)=>`<a href="#${nav[i]}" ${view===i?'aria-current="page"':''}>${ic(['camera','calendar','play','list'][i],19)}${n}</a>`).join('');
  $('#clock').innerHTML=btn('date',ic('calendar',17)+dateTR(d)+' <b>'+asTime(m)+'</b>'+ic('down',15),'date')+(live?'':btn('now','Şimdi','outline'));

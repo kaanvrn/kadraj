@@ -31,9 +31,40 @@ function phase(d,m,p){
  return m<v[3]||m>=v[4]?'Altın saat':'Gündüz'
 }
 const dirs=['Kuzey','Kuzeydoğu','Doğu','Güneydoğu','Güney','Güneybatı','Batı','Kuzeybatı'];
-const cams=['Sony A7 IV','Mini 3 Pro','iPhone 11'],subjects=['Portre','Sokak','Manzara','Detay'],lights=['Güneşli','Bulutlu','Gölge','Altın saat','Mavi saat','Gece','İç mekân'];
-const glass=['50 mm f/1.2 GM','24 mm eşdeğer · f/1.7','1× geniş · f/1.8'];
+const cams=['Sony A7 IV','Mini 3 Pro','iPhone 11','Canon G7 X II'],subjects=['Portre','Sokak','Manzara','Detay'],lights=['Güneşli','Bulutlu','Gölge','Altın saat','Mavi saat','Gece','İç mekân'];
+const glass=['50 mm f/1.2 GM','24 mm eşdeğer · f/1.7','1× geniş · f/1.8','24–100 mm eşdeğer · f/1.8–2.8'];
+// G7 X Mark II. The middle setting uses a conservative aperture at intermediate zoom.
+function canonLens(s){
+ const index=s.zoom||[3,2,1,1][s.scene];
+ return {index,mm:[0,24,35,100][index],max:index===1?1.8:2.8}
+}
+function canonSettings(s,light){
+ const {scene:i,video,rate}=s,{mm,max,index}=canonLens(s);
+ const still=!video&&s.tripod&&i>=2,dim=light>=4,slow=rate===1;
+ const bright=light===0;
+ const ideal=still?[2.8,4,5.6,4]:dim?[1.8,1.8,2.8,2.8]:[2.8,4,5.6,4];
+ const aperture=Math.max(max,ideal[i],video&&bright?(slow?5.6:8):0);
+ const shutter=video?(slow?100:50):Math.max(index===3?160:0,(dim?[160,250,60,125]:[250,500,125,250])[i]);
+ const main=[['Diyafram','f/'+aperture],[video||still?'Enstantane':'Hedef hız',still?'Oto':'1/'+shutter],['ISO',still?'125':'Otomatik']];
+ const nd=video?(bright?'Açık · 3 stop':light<=2?'Gerekirse aç':'Kapalı'):(dim?'Kapalı':'Otomatik');
+ const rows=[['Çekim modu',video?'Manuel film':'Av · Diyafram önceliği'],['Odak uzaklığı',mm+' mm eşdeğer'],['Dahili ND',nd]];
+ if(video)rows.push(['PAL kayıt',slow?'Full HD · 50p':'Full HD · 25p'],['Premiere · 25p',slow?'%50':'%100'],['Beyaz dengesi',['Gün ışığı','Bulutlu','Bulutlu','Gün ışığı','Gün ışığı','Özel','Özel'][light]]);
+ else rows.push(['Netleme',i===0?'Yüz + Takip':i===1?'Servo AF':'1 nokta AF'],['Dosya biçimi','RAW + JPEG'],still?['Zamanlayıcı','2 sn']:['Beyaz dengesi','Otomatik']);
+ let tip=[
+ index===1?'Geniş açıda yüzü merkeze al ve çok yaklaşma.':'Yüze netle. Arka planı yumuşatmak için modelle arka plan arasında mesafe bırak.',
+ 'Hareketi dondurmak için Tv moduna geçebilirsin.',
+ 'Ufku düz tut. Yakın ve uzak ayrıntıları büyüterek kontrol et.',
+ index===1?'Geniş uçta ön mercekten en az 5 cm mesafe bırak.':'Yakında netleyemezsen geri çekil. Tele uçta minimum mesafe yaklaşık 40 cm.'
+ ][i];
+ if(video){
+  if(i===1)tip='Yürürken kamerayı iki elle sabitle ve kısa adımlar at.';
+  tip+=' '+(dim&&slow?'Işık yetersizse 25p ve 1/50 seç.':light<=2?'Parlak alanları kontrol et. ND açıkken hâlâ fazla ışık varsa diyaframı kıs.':'Kayıttan önce beyaz dengesini sahneye göre ayarla.');
+ }else if(still)tip='Tripodu sabitle ve zamanlayıcıyı kullan. '+tip;
+ else tip+=' Av modunda hızı makine seçer. Yarım basarak hedef hızı kontrol et.';
+ return {main,rows,tip}
+}
 function recommendations(s,light,w){
+ if(s.cam===3)return canonSettings(s,light);
  const {cam:c,video:v,scene:i,rate:r,tripod,app,profile}=s;
  const sony=c===0,drone=c===1,native=c===2&&(!v||!app),dim=light>=4,night=light===5,still=tripod&&!v&&!drone&&i>=2;
  const fps=(native?[25,120,240]:[25,50,100])[r],shutter=fps*2;

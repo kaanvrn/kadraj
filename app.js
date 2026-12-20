@@ -97,12 +97,14 @@ async function startSensors(ar){
  }catch{stopSensors();status.textContent='Sensöre veya kameraya erişilemedi. HTTPS ve cihaz izinlerini kontrol et.'}
 }
 function simulation(){
- modal('Pozlama simülatörü',`<p>50 mm · Örnek sahne · Sabit ortam ışığı</p><div class="sim"><div class="thumb t${s.scene}"></div><strong id="ev"></strong></div>
- ${[['Diyafram',1.2,16,2.8],['Enstantane',1,8000,250],['ISO',100,12800,100],['ND',0,10,0]].map(([a,b,c,k],j)=>`<label class="range">${a}<b></b><input type="range" min="${j===3?0:Math.log2(b)}" max="${j===3?10:Math.log2(c)}" value="${j===3?0:Math.log2(k)}" step="${j===3?1:'any'}"></label>`).join('')}<p>Parlaklık değişimi temsilidir. Net alan derinliği, hareket ve gürültü simüle edilmez.</p>`);adjust()
+ const canon=s.cam===3,lens=canon?canonLens(s):null;
+ const ranges=canon?[['Diyafram',lens.max,11,2.8],['Enstantane',s.video?8:1,2000,250],['ISO',125,s.video?3200:12800,125],['Dahili ND',0,3,0]]:[['Diyafram',1.2,16,2.8],['Enstantane',1,8000,250],['ISO',100,12800,100],['ND',0,10,0]];
+ modal('Pozlama simülatörü',`<p>${canon?'Canon G7 X II · '+lens.mm+' mm eşdeğer':'50 mm'} · Örnek sahne · Sabit ortam ışığı</p><div class="sim"><div class="thumb t${s.scene}"></div><strong id="ev"></strong></div>
+ ${ranges.map(([a,b,c,k],j)=>`<label class="range">${a}<b></b><input type="range" min="${j===3?0:Math.log2(b)}" max="${j===3?c:Math.log2(c)}" value="${j===3?0:Math.log2(k)}" step="${j===3?(canon?3:1):'any'}"></label>`).join('')}<p>Parlaklık değişimi temsilidir. Net alan derinliği, hareket ve gürültü simüle edilmez.</p>`);adjust()
 }
 function adjust(){
  const [a,t,i,n]=$all('.range input').map((e,j)=>j===3?+e.value:2**e.value);
- const ev=Math.log2((i/100)*(250/t)*(2.8/a)**2)-n;
+ const ev=Math.log2((i/(s.cam===3?125:100))*(250/t)*(2.8/a)**2)-n;
  $all('.range b').forEach((b,j)=>b.textContent=['f/'+a.toFixed(1),'1/'+round(t),round(i),n?n+' stop':'Yok'][j]);$('#ev').textContent=(ev>0?'+':'')+ev.toFixed(1)+' EV';$('.sim .thumb').style.filter='brightness('+Math.pow(2,ev*.48)+')'
 }
 

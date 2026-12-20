@@ -18,6 +18,16 @@ function showWeather(){
  modal('Hava tahmini','<p>'+esc(place.name)+' · '+dateTR(d)+' · '+asTime(m)+'</p>'+(w?sheetRows([['Sıcaklık',w.temp+' °C'],['Rüzgâr · 10 m',w.wind+' km/sa'],['Hamle · 10 m',w.gust+' km/sa'],['Bulutluluk','%'+w.cloud],['Alçak / Orta / Yüksek',[w.low,w.mid,w.high].map(a=>'%'+a).join(' / ')],['Yağış olasılığı','%'+w.rain]])+'<p>Open-Meteo · '+new Date(wx.stamp).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})+' tarihinde alındı. Yüksekte rüzgâr farklı olabilir.</p>':'<p>Bu saat için hava tahmini alınamadı. Önümüzdeki 7 gün için internet bağlantısıyla tekrar dene. Gündüz varsayımı güneşli havadır.</p>')+btn('retry','Yenile','primary'))
 }
 function help(){
+ if(s.cam===3){
+  const {mm}=canonLens(s);
+  modal('Canon PowerShot G7 X Mark II',
+   '<p>'+glass[3]+'</p>'+
+   (s.video?'<h3>Film · Manuel pozlama</h3><p>Mod tekerini film simgesine getir ve manuel film modunu seç. Video sistemini PAL yap. Film kalitesinde 1920 × 1080 seç. Normal çekimde 25p ve 1/50, iki kat yavaşlatmak için 50p ve 1/100 ile başla. Bu model 4K kaydetmez.</p>':
+   '<h3>Fotoğraf · Av</h3><p>Mod tekerini Av konumuna getir. Objektif çevresindeki halkayla diyaframı seç. Yarım basarak enstantaneyi kontrol et. Hareket bulanıksa Tv modunda hedef hızı seç ve diyaframı makineye bırak.</p>')+
+   '<h3>Zoom · '+mm+' mm eşdeğer</h3><p>24 mm geniş açıda f/1.8, 100 mm telede f/2.8 en açık değerdir. Önerilen seçeneği sahneyle değişir. 35 mm ara konumunda uygulanabilir bir başlangıç için f/2.8 veya daha kısık bir değer gösterilir.</p>'+
+   '<h3>Dahili ND</h3><p>Çekim menüsündeki ND filtresi ışığı üç stop azaltır. Parlak havada enstantaneyi sabit tutmak için aç. Işık azalınca kapat. Pozlamayı ekranda doğrula.</p>'+btn('sim','Pozlamayı dene','primary'));
+  return
+ }
  modal('Ayar rehberi',`<p>${cams[s.cam]} · ${glass[s.cam]}</p>${s.cam===0?s.video?'<h3>PAL · Manuel video</h3><p>Film modunda M seç. Çekim › Görüntü Kalitesi › Film Ayarları bölümünden kare hızını seç. 25p ve 50p için XAVC S 4K, 100p için XAVC S HD kullan. Görüntü profilini S-Cinetone olarak doğrula. Her profili Kamera Ayarı Hafızası üzerinden sırasıyla 1, 2 ve 3’e kaydet.</p>':'<h3>Diyafram önceliği</h3><p>Mod tekerini A konumuna getir. ISO AUTO için üst sınırı ve ISO AUTO Min. SS değerini ayarla. Portrede yüz ve göz algılamayı İnsan olarak seç.</p><p>f/1.2 arka planı iyice yumuşatır. Yakın portrede f/2.8 iki gözü net tutmayı kolaylaştırır. f/8 manzarada daha geniş bir alanı net gösterir.</p>':s.cam===1?'<p>DJI Fly içinde Pro modunu aç. Diyafram sabit. Netliği ve histogramı kontrol et. Çekim öncesinde beyaz dengesini kilitle.</p>':s.app&&s.video?'<p>Blackmagic Camera içinde 1× lensi seç. FPS ve shutter alanlarını kontrol et. Otomatik beyaz dengesini kilitle.</p>':'<p>Kamera uygulamasında netlemek istediğin noktaya basılı tut. AE/AF kilidi görününce güneş simgesini kaydırarak parlaklığı değiştir.</p>'}
  <h3>Işık yönü</h3><p>Güneşi modelinin arkasına alırsan yüzü gölgede kalır. Pozlamayı yüzünden ölç ve parlak alanları denetle. Yandan gelen ışık dokuyu belirginleştirir.</p>
  <h3>ND filtresi</h3><p>ND8 üç stop, ND64 altı stop ışık keser. Öneriler yaklaşık değerlerdir. Videoda önce kare hızını ve enstantaneyi seç. Parlak alanlar taşıyorsa ND gücünü artır. Az ışıkta filtreyi çıkar.</p>${btn('sim','Pozlamayı dene','primary')}`)
