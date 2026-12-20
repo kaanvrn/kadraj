@@ -7,33 +7,121 @@ function planner(){
  </section>`
 }
 const moves=[
- ['İleri yaklaşma','Konuyu ortala. Sağ çubuğu yumuşakça ileri it.','Dizlerini hafif kır, kısa adımlarla konuya yaklaş.','0,145;0,45'],
- ['Geri çekilme','Arkandaki hattı önceden kontrol et. Sağ çubuğu yavaşça geri çek.','Geri yürümek yerine kontrol edilmiş bir yolda ileri çekip uygun planda görüntüyü ters çevir.','0,45;0,145'],
- ['Orbit','Yan sensör yok. Açık alanda sağ çubuğu yana, sol çubuğu ters yöne hafifçe çevir.','Konuya sabit mesafede bir yay çiz. Gövdeni konuya dönük tut.','orbit'],
- ['Yana kayma','Açık bir hatta sağ çubuğu yana it. Ön plandaki nesnelerden uzak dur.','Kamerayı ileri dönük tut. Ön planda bir sütunla derinlik oluştur.','-125,80;125,80'],
- ['Yükselme','Üst hattın açık olduğunu kontrol et. Sol çubuğu yavaşça ileri it.','Çömelerek başla. Dizlerini yavaşça açarken kadrajı sabit tut.','-75,100;-75,-90'],
- ['Açılma','Engellere yaklaşmadan yana kayarak uzak manzarayı aç.','Duvarın yanından yavaşça çık. Netliği önceden konuna kilitle.','-110,80;20,80'],
- ['Takip','Güvenli bir mesafeden konuya paralel, sabit hızda ilerle.','Konuyla aynı tempoda yürü. Hareket yönünde boşluk bırak.','-115,95;115,95'],
- ['Tepeden geçiş','Gimbali −90° eğ. Açık ve boş alanın üzerinde sabit hızla ilerle.','Objektifi aşağı çevir. Masanın üstünde ürünü geçecek şekilde ilerle.','0,135;0,-125']
+ ['İleri yaklaşma','Sağ çubuğu ileri it. Hızı sabitle ve konuya mesafe bırak.','Kısa adımlarla yaklaş. Dirseklerini gövdende tut, dizlerinle adım titreşimini em.','push',0,0,0,-1],
+ ['Geri çekilme','Arka hattı kontrol et. Sağ çubuğu geri alarak çevreyi kadraja kat.','Yolu bir yardımcıyla kontrol et. Geri adımlarını kısa tut.','pull',0,0,0,1],
+ ['Orbit','Sağ çubuk sağa, sol çubuk sola. Konu kenara kayarsa dönüş hızını küçük dokunuşlarla düzelt. Yan sensör yok.','Merkeze bakarak bir yay çiz. Konuya uzaklığını ve yürüyüş hızını koru.','orbit',-.7,0,.87,0],
+ ['Yana kayma','Sağ çubuğu sağa it. Burnu sabit tut. Yanda sensör olmadığı için tüm hattı önceden kontrol et.','Omuzlarını karşıya dönük tut, yana ilerle. Yakın bir ön plan derinliği belirginleştirir.','slide',0,0,1,0],
+ ['Yükselme','Üstünün açık olduğunu doğrula. Sol çubuğu yukarı it. Gimbal eğimini koru.','Dizlerini bükerek başla. Kameranın açısını sabit tutup yavaşça doğrul.','rise',0,-1,0,0],
+ ['Açılma','Öndeki silueti kadrajın dışına taşımak için sağa kay. Engelin yanına yaklaşma.','Bir sütunun gerisinden çık. Netliği önce uzaktaki konuya kilitle.','reveal',0,0,1,0],
+ ['Takip','Konuyla paralel ve güvenli bir hatta ilerle. Sağ çubukla yan hızı eşleştir. Yan sensör yok.','Konunun yanında aynı tempoda ilerle. Hareket yönünde boşluk bırak.','follow',0,0,1,0],
+ ['Tepeden geçiş','Gimbali −90° eğ. Açık ve boş bir alan üzerinde sağ çubuğu ileri it.','Tepeden kadrajı sabitle. Masadaki ürünün üzerinde düz bir çizgide ilerle.','over',0,0,0,-1],
+ ['Aşağı eğme','Çubuklar ortada. Sol üstteki gimbal tekeriyle ufuktan zemine doğru yavaşça eğ.','Yerinde dur. Joystick ile kamerayı yavaşça aşağı eğ. Başlangıç ve bitişte hızı azalt.','tilt',0,0,0,0],
+ ['Çapraz açılış','Arka ve üst hattı kontrol et. Sol çubuğu yukarı, sağ çubuğu geri çek. Konuyu kadrajda tutmak için eğimi düzelt.','Kamerayı konudan uzaklaştırırken aşağıdan göğüs hizasına doğru kaldır.','diagonal',0,-.8,0,.85]
 ];
-let rig=0,move=0;
-function animation(){
- const md=moves[move][3],orbit=md==='orbit',side=move===4,track=move===6;
- const coords=md.split(';'),a=coords[0],b=coords[1];
- const anim=orbit?'<animateTransform attributeName="transform" type="rotate" values="-80;80;-80" dur="10s" repeatCount="indefinite"/>':`<animateTransform attributeName="transform" type="translate" values="${a};${a};${b};${b}" keyTimes="0;0.12;0.88;1" dur="6s" repeatCount="indefinite"/>`;
- return `<svg viewBox="-195 -164 390 336" class="anim" aria-label="${moves[move][0]} hareketi">
- <defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#ffffff12"/></pattern></defs>
- <rect x="-195" y="-164" width="390" height="336" fill="url(#grid)"/>
- <path d="${orbit?'M-99 17A100 100 0 0 0 99 17':'M'+a+'L'+b}" stroke="#ffbf60" stroke-dasharray="4 5" fill="none"/>
- <g>${track?anim.replaceAll(',95',',0'):''}<circle r="15" fill="#abbfe0"/><circle r="22" fill="none" stroke="#abbfe088"/></g>
- ${move===5?'<path d="M-140 38H-28" stroke="#aaa" stroke-width="9"/>':''}
- <g>${anim}<g transform="${orbit?'translate(0 100)':side?'rotate(90)':''}">
- <path d="M0 -8L-33 -74H33Z" fill="#ffbf6038"/><rect x="-17" y="-10" width="34" height="22" rx="5" fill="#ffbd58"/><rect x="-8" y="-15" width="16" height="7" rx="2" fill="#ffbd58"/><circle r="4" fill="#191919"/></g></g></svg>`
+const smart=[
+ ['Spotlight 2.0','FocusTrack','Konuyu kutuya al ve Spotlight seç. Uçuşu sen yönetirken kamera konuyu izler. Örnekte sağa kayıyorsun.','spot'],
+ ['ActiveTrack · Trace','FocusTrack','Konuyu seç. ActiveTrack içinde Trace ile sabit mesafeden takip et. Rota ve çevreyi gözle.','trace'],
+ ['ActiveTrack · Parallel','FocusTrack','Konuya paralel ilerler. Bu modda engel algılamaya güvenme. Yan hattın bütünü açık olmalı.','follow'],
+ ['POI 3.0','FocusTrack','Konuyu işaretle. POI ile dönüş yönünü ve hızını ayarla. Dairenin tamamı boş olmalı.','circle'],
+ ['Dronie','QuickShots','Kamera konuyu izlerken drone geriye ve yukarı açılır. Arka ve üst hattı kontrol et.','diagonal'],
+ ['Rocket','QuickShots','Drone yükselirken kamera aşağı bakar. Üstünü kontrol et.','rocket'],
+ ['Circle','QuickShots','Konu etrafında sabit mesafeli bir tur çeker. Yanda sensör yok.','circle'],
+ ['Helix','QuickShots','Konu çevresinde yükselerek genişleyen bir spiral çizer. En dış halkayı da kontrol et.','helix'],
+ ['Boomerang','QuickShots','Eliptik bir rotada uzaklaşırken yükselir, dönerken alçalır. Geniş ve boş alan gerekir.','oval'],
+ ['Asteroid','QuickShots','Geri ve yukarı çıkar, ardından panoramik görüntüler toplar. Şemada çıkış bölümü gösterilir.','diagonal'],
+ ['MasterShots','MasterShots','Konuyu seç ve önizlenen alanı denetle. Birkaç planı otomatik birleştirir. Şema örnek bir planı gösterir.','orbit']
+];
+let rig=0,move=2,lessonFrame=0,lessonTime=0,lessonPause=false,lessonRate=1;
+function lesson(){return (rig===2?smart:moves)[move]}
+function flightPose(kind,p){
+ const theta=kind==='orbit'?2.36*(p-.5):Math.PI*2*p;
+ const radius=kind==='helix'?42+46*p:82;
+ let x=200,y=186-119*p,tx=200,ty=37,angle=0,look=0;
+ switch(kind){
+ case 'pull':y=67+119*p;break;
+ case 'orbit':case 'circle':case 'helix':case 'oval':
+ tx=200;ty=110;x=tx+(kind==='oval'?145:radius)*Math.sin(theta);y=ty+radius*Math.cos(theta);break;
+ case 'spot':case 'slide':case 'follow':case 'reveal':
+ x=54+292*p;y=171;ty=53;tx=kind==='follow'?x:kind==='reveal'?304:200;break;
+ case 'over':y=192-164*p;ty=110;look=90;break;
+ case 'trace':x=tx=186;y=188-92*p;ty=y-65;break;
+ case 'rise':case 'rocket':case 'tilt':case 'diagonal':
+ x=kind==='diagonal'?245-184*p:kind==='rocket'?260:90;
+ y=kind==='tilt'?48:147-112*p;tx=kind==='rocket'?260:310;ty=177;
+ look=kind==='tilt'?85*p:kind==='rocket'?90:kind==='rise'?8:Math.atan2(ty-y,tx-x)*180/Math.PI;break;
+ }
+ if(['orbit','circle','helix','oval','spot'].includes(kind))angle=Math.atan2(tx-x,y-ty)*180/Math.PI;
+ return {x,y,tx,ty,angle,look}
+}
+function sceneSVG(kind){
+ const side=['rise','rocket','tilt','diagonal'].includes(kind),track=['trace','follow'].includes(kind);
+ const route=Array.from({length:81},(_,i)=>{const pt=flightPose(kind,i/80);return pt.x+','+pt.y}).join(' ');
+ const terrain=side?`<rect width="400" height="220" fill="url(#skyM)"/><circle cx="233" cy="99" r="23" fill="#ffd48c"/>
+ <path fill="#726577" d="M0 113L39 77 81 108 115 102 172 129 207 122 246 131 352 87 400 116V166H0Z"/>
+ <path fill="#34425a" d="M0 95L43 113 99 117 167 143 248 138 329 124 400 93V170H0Z"/>
+ <path fill="#204557" d="M0 150H400V220H0Z"/><path fill="#182e37" d="M230 192Q289 163 331 177L400 158V220H195Z"/>`:
+ `<rect width="400" height="220" fill="url(#seaM)"/><path d="M-7 0Q95 88 20 163L42 220H-8M400 24Q320 94 385 168L345 225H402" fill="#294940" stroke="#998874" stroke-width="6"/>
+ ${Array.from({length:30},(_,i)=>`<path d="M${40+i*83%320} ${i*37%220}q6 -2 14 0" stroke="#a7dbdd33" fill="none"/>`).join('')}
+ ${kind==='reveal'?'<path d="M15 100L190 95 148 125 0 143" fill="#506841" stroke="#bfa77b" stroke-width="4"/>':''}`;
+ return `<svg class="flightMap" viewBox="0 0 400 220" role="img" aria-label="${lesson()[0]} hareketi, ${side?'yandan':'üstten'} görünüm">
+ <defs><linearGradient id="skyM" x2="0" y2="1"><stop stop-color="#264772"/><stop offset=".63" stop-color="#ffac69"/></linearGradient><linearGradient id="seaM" x2=".8" y2="1"><stop stop-color="#153143"/><stop offset="1" stop-color="#22626c"/></linearGradient></defs>
+ ${terrain}<g id="mSubject">${track?`<g transform="rotate(${kind==='trace'?0:90})"><path d="M-7 9V-6L0-20 7-6V9Z" fill="#fff6db"/><rect x="-4" y="-7" width="8" height="12" fill="#297899"/><path d="M-5 10L-9 27M5 10L9 27" stroke="#bbd9ed" opacity=".55"/></g>`:side?'<path fill="#e5dfd3" d="M-9 0L-5-29H5L9 0Z"/><path d="M-6-27H6V-36H-6Z" fill="#ffce70"/><path d="M-10-36L0-44 10-36Z" fill="#b7533b"/>':'<path d="M-27 4L-13-21 13-18 24 5 10 19-14 19Z" fill="#bda37a"/><circle r="15" fill="#54715b"/><circle r="10" fill="#ece6db"/><circle r="6" fill="#b74c32"/>'}
+ <circle r="25" stroke="#9ce1ff" stroke-opacity=".65" fill="none" stroke-dasharray="3 4"/></g>
+ <polyline points="${route}" fill="none" stroke="#ffde95" stroke-width="1.7" stroke-dasharray="4 5"/>
+ <g id="mRig"><g id="mCone"><path fill="#ffda6d42" stroke="#ffd5748c" d="M0 0L-33 -83Q0 -96 33 -83Z"/></g>
+ ${rig===1?'<rect x="-12" y="-7" width="24" height="15" rx="3" fill="#ffbd62"/><path d="M-5-7V-13H5V-7M0 8V17" stroke="#ffe4b2" stroke-width="5"/>':side?'<path d="M-17-5L0 3 17-5M-22-6H-11M11-6H22" stroke="#fff3d1" stroke-width="3"/><rect width="20" height="10" x="-10" y="-4" rx="4" fill="#ffb743"/>':`<path d="M-11-11L11 11M11-11L-11 11" stroke="#ffd388" stroke-width="4"/>${[-11,11].flatMap(x=>[-11,11].map(y=>`<circle cx="${x}" cy="${y}" r="6.5" fill="#152431bc" stroke="#ffe8c0" stroke-width="1.5"/>`)).join('')}<rect x="-6" y="-12" width="12" height="23" rx="4" fill="#ffb743"/><circle cy="-9" r="3" fill="#1a293b"/>`}</g>
+ <text x="12" y="19" fill="white" font-size="13" style="paint-order:stroke;stroke:#142438;stroke-width:3px">${side?'Yandan':'Üstten'} · ${rig===1?'RS 2':rig===2?'Otomatik':'Mod 2'}</text></svg>`
+}
+function sticks(){
+ return `<div class="sticks">${['Sol çubuk','Sağ çubuk'].map((t,j)=>`<div><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="#0e1014" stroke="#434851" stroke-width="3"/><circle cx="50" cy="50" r="33" stroke="#525860" stroke-dasharray="1 5" fill="none"/><path d="M10 50H90M50 10V90" stroke="#6d7180"/><g id="stick${j}"><circle r="15" fill="#f5ad4f" stroke="#211d16" stroke-width="2"/><circle r="9" stroke="#ffdf9f" fill="#564336"/></g></svg><div>${t}<b id="cmd${j}"></b></div></div>`).join('')}</div>`
 }
 function motionPage(){
- return `<div class="columns"><section class="card"><h2>${ic('play')}Kamera hareketleri</h2><br>${['Mini 3 Pro','DJI RS 2'].map((a,j)=>btn('rig:'+j,a,rig===j?'primary':'outline')).join(' ')}
- <div class="moves">${moves.map(([t],j)=>btn('move:'+j,ic('play',18)+t,move===j?'on':'')).join('')}</div></section>
- <section class="card"><div class="spread"><h2>${moves[move][0]}</h2>${btn('addmove',ic('plus',17)+'Listeme ekle','outline')}</div>${animation()}<small>${move===4?'Yandan':'Üstten'} görünüm · Sarı kamera, mavi konu</small><p>${moves[move][rig+1]}</p><div class="tip">${ic('bulb')}Hareketten önce ve sonra 3 saniye sabit kal. İkinci tekrarı daha yavaş çek.</div>${!rig?btn('flight','Kalkış kontrolü','outline'):''}</section></div>`
+ const list=rig===2?smart:moves,l=lesson(),kind=l[3];
+ const help=rig===2?(l[1]==='FocusTrack'?'DJI Fly’da konuyu ekranda işaretle. 4K 50p yerine 25p kullan. ND filtre ve geniş açı aparatıyla FocusTrack kullanılamayabilir.':'DJI Fly’da çekim modundan '+l[1]+' seç. Konuyu belirle, önizlenen rotayı ve dönüş yolunu kontrol et.'):rig===1?'Kamerayı dengele. Hareketten önce eksen kilitlerini ve motor ayarlarını kontrol et.':'DJI Mod 2 · Çubuk yönleri temsilidir. Mesafe ve hızı uçuş alanına göre ayarla.';
+ return `<div class="columns lab"><section class="card"><h2>${ic('play')}Kamera hareketleri</h2>
+ <div class="group rigTabs">${['Mini 3 Pro','DJI RS 2','Akıllı modlar'].map((a,j)=>btn('rig:'+j,a,rig===j?'on':'')).join('')}</div>
+ <div class="moves">${list.map(([t],j)=>btn('move:'+j,t,move===j?'on':'')).join('')}</div>
+ <div class="deskNote"><p>${help}</p>${rig!==1?btn('flight','Kalkış kontrolü','outline'):''}</div></section>
+ <section class="card lesson"><div class="spread"><h2>${l[0]}</h2>${btn('addmove',ic('plus',17)+'Listeye ekle','outline')}</div>
+ ${sceneSVG(kind)}
+ <div class="lessonControls">${btn('playLesson',lessonPause?'Oynat':'Duraklat','outline')}<input type="range" id="timeline" min="0" max="1400" value="${lessonTime}" aria-label="Hareket zamanı">${btn('speed',lessonRate===1?'1×':'0,5×','outline')}</div>
+ <div class="spread stage"><b id="stage"></b><small id="elapsed"></small></div>
+ ${rig===0?sticks():''}<p>${rig===2?l[1]+' · '+l[2]:l[rig+1]}</p>
+ <div class="mobileNote"><small>${help}</small>${rig!==1?btn('flight','Kalkış kontrolü','outline'):''}</div>
+ ${rig!==1?'<small>Mini 3 Pro’da yan sensör yok. Çevreyi gözle ve gerektiğinde uçuşu durdur.</small>':''}</section></div>`
+}
+function paintMotion(){
+ const l=lesson(),k=l[3],u=Math.max(0,Math.min(1,(lessonTime-300)/800));
+ // Constant cruise with smooth acceleration / deceleration.
+ const ease=x=>x<.15?x*x/.3:x-.075;
+ const p=u<.5?ease(u)/.85:1-ease(1-u)/.85;
+ const speed=Math.min(1,u/.15,(1-u)/.15);
+ const {x,y,tx,ty,angle,look}=flightPose(k,p);
+ $('#mSubject').setAttribute('transform',`translate(${tx} ${ty})`);
+ $('#mRig').setAttribute('transform',`translate(${x} ${y}) rotate(${angle})`);
+ const side=['rise','rocket','diagonal','tilt'].includes(k);
+ $('#mCone').setAttribute('transform',side?'rotate('+(90+look)+')':k==='over'?'scale(.01)':'');
+ $('#stage').textContent=lessonTime<300?'Başlangıç · Sabit':lessonTime>=1100?'Bitiş · Sabit':k==='tilt'?'Gimbal · −'+round(look)+'°':rig===2?l[1]:l[0];
+ $('#elapsed').textContent=(lessonTime/100).toFixed(1)+' / 14 sn';
+ $('#timeline').value=round(lessonTime);
+ if(rig===0)for(let j=0;j<2;j++){
+  const dx=l[4+j*2]*speed,dy=l[5+j*2]*speed;
+  $('#stick'+j).setAttribute('transform',`translate(${50+dx*27} ${50+dy*27})`);
+  $('#cmd'+j).textContent=dx<0?'Sola dön':dx>0?'Sağa':dy<0?(j?'İleri':'Yüksel'):dy>0?(j?'Geri':'Alçal'):'Merkez';
+ }
+}
+function startLesson(){
+ cancelAnimationFrame(lessonFrame);
+ if(view!==2)return;
+ paintMotion();
+ if(lessonPause)return;
+ let last=0;
+ function frame(t){
+  if(view!==2||lessonPause)return;
+  if(last)lessonTime=(lessonTime+Math.min(80,t-last)*lessonRate/10)%1400;
+  last=t;paintMotion();lessonFrame=requestAnimationFrame(frame)
+ }
+ lessonFrame=requestAnimationFrame(frame)
 }
 const key=()=>place.lat+','+place.lon+'|'+d;
 function shots(){

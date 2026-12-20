@@ -64,9 +64,11 @@ document.addEventListener('click',async e=>{
  case 'load':s={...saved[a]};delete s.name;location.hash='cekim';break;
  case 'delete':case 'remove':modal('Kaldırılsın mı?',`<p>${esc(act==='delete'?shots()[a].t:saved[a].name)}</p>${btn('yes:'+act+':'+a,'Kaldır','primary')} ${btn('close','Vazgeç','outline')}`);return;
  case 'yes':if(a==='delete'){shots().splice(+b,1);write('lists',lists)}else{saved.splice(+b,1);write('saved',saved)}dialog.close();break;
- case 'rig':rig=+a;break;
- case 'move':move=+a;break;
- case 'addmove':shots().push({t:['Mini 3 Pro','RS 2'][rig]+' · '+moves[move][0],done:false});write('lists',lists);note('Çekim listene eklendi');return;
+ case 'rig':rig=+a;move=rig===2?0:2;lessonTime=0;break;
+ case 'move':move=+a;lessonTime=0;render();if(window.innerWidth<=940) $('.lesson').scrollIntoView({block:'start'});return;
+ case 'playLesson':lessonPause=!lessonPause;el.textContent=lessonPause?'Oynat':'Duraklat';startLesson();return;
+ case 'speed':lessonRate=lessonRate===1?.5:1;el.textContent=lessonRate===1?'1×':'0,5×';return;
+ case 'addmove':shots().push({t:['Mini 3 Pro','RS 2','Mini 3 Pro'][rig]+' · '+lesson()[0],done:false});write('lists',lists);note('Çekim listene eklendi');return;
  case 'flight':modal('Kalkış öncesi',`<p>${weather()?'10 m rüzgârı '+weather().wind+' km/sa · Hamle '+weather().gust+' km/sa':'Hava tahmini yok'}</p>`+['Uçuş bölgesi ve izinler kontrol edildi','Rüzgâr, yağış ve görüş uygun','Pervaneler, pil ve kart kontrol edildi','Kalkış noktası kaydedildi ve RTH yüksekliği uygun','Rota açık, araç görüş hattında'].map(t=>'<label class="choice"><input type="checkbox">'+t+'</label>').join('')+'<p>Mini 3 Pro’da yan sensör yok. Bu liste uçuş onayı vermez.</p>');return;
  }
  write('prefs',s);render()
@@ -90,6 +92,7 @@ document.addEventListener('change',e=>{
  if(t.id==='scrub')chooseTime(d,+t.value)
 });
 document.addEventListener('input',e=>{
+ if(e.target.id==='timeline'){lessonTime=+e.target.value;lessonPause=true;$('[data-do="playLesson"]').textContent='Oynat';startLesson();return}
  if(e.target.closest('.range'))adjust();
  if(e.target.id==='scrub'){const t=e.target;live=false;m=+t.value;s.light=-1;const tmp=document.createElement('div');tmp.innerHTML=hero();for(const sel of ['.plot svg','.place'])$(sel).replaceWith(tmp.querySelector(sel));$('#clock b').textContent=asTime(m);t.setAttribute('aria-valuetext',asTime(m))}
 });

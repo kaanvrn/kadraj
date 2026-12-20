@@ -116,6 +116,7 @@ function render(){
  $('nav').innerHTML=names.map((n,i)=>`<a href="#${nav[i]}" ${view===i?'aria-current="page"':''}>${ic(['camera','calendar','play','list'][i],19)}${n}</a>`).join('');
  $('#clock').innerHTML=btn('date',ic('calendar',17)+dateTR(d)+' <b>'+asTime(m)+'</b>'+ic('down',15),'date')+(live?'':btn('now','Şimdi','outline'));
  main.innerHTML=(view<2?hero():'')+[()=>'<div class="columns">'+options()+result()+'</div>',planner,motionPage,listPage][view]();
+ startLesson();
  if(view===0)main.innerHTML+='<footer>'+esc(cams[s.cam])+' · '+glass[s.cam]+'<span>Hava tahmini · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></span></footer>';
 }
 

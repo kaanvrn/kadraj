@@ -57,3 +57,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#15161bf7;backdrop-filter:
  .zoom button{font-size:.79rem}
 }
 @media(max-width:365px){.zoom{display:grid;grid-template-columns:1fr 1fr}.devices button{font-size:.78rem}}
+
+.lab{align-items:start}.rigTabs{margin:18px 0}.lab .moves button,.rigTabs button{line-height:1.25;min-height:45px}.flightMap{width:100%;border-radius:14px;margin:16px 0 10px}.lessonControls,.sticks,.sticks>div{display:flex;align-items:center;gap:12px}.lessonControls input{flex:1;min-width:0;cursor:pointer}.lessonControls button{min-height:36px}.lessonControls button:first-child{min-width:86px}.stage{margin:12px 0;color:var(--gold)}.sticks{padding:10px;background:#111318;border-radius:14px}.sticks>div{flex:1;justify-content:center;color:var(--sub);font-size:.88rem}.sticks b{display:block;color:var(--gold)}.sticks svg{width:clamp(76px,7vw,104px)}.mobileNote{display:none}.lesson{scroll-margin-top:10px}.lesson p{margin:12px 0}
+@media(max-width:940px){.deskNote{display:none}.mobileNote{display:block}.mobileNote button{margin:10px 0}.lab .moves{margin:0;gap:6px}.lab .moves button{min-height:40px}.rigTabs{margin:12px 0}.lesson h2{line-height:1.2}.lesson .outline{white-space:nowrap}}
+@media(max-width:510px){.sticks>div{flex-direction:column;gap:0;text-align:center}.sticks{padding:6px}.lesson p{font-size:.94rem}.lab .moves button{font-size:.85rem}.lessonControls{gap:6px}.lessonControls button{font-size:.82rem}}
